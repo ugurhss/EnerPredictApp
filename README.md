@@ -4,6 +4,24 @@ A reproducible daily energy forecasting assignment using the **UCI Appliances En
 
 [Project report (PDF, Turkish)](output/Akilli_Ofis_Enerji_Proje_Raporu.pdf) · [HTML report](output/rapor.html) · [Dataset attribution](DATA_SOURCE.md)
 
+## Where to find the report, code, and data
+
+- **Read the final assignment report:** [PDF report in Turkish](output/Akilli_Ofis_Enerji_Proje_Raporu.pdf).
+- **Open the alternative report format:** [HTML report](output/rapor.html); download it together with [the charts](output/figures/) to view it locally.
+- **Find the main analysis and model code:** [src/analysis.py](src/analysis.py).
+- **Find the report generation code:** [src/report.py](src/report.py).
+- **Find the next-day prediction code:** [src/predict.py](src/predict.py).
+- **Find the original downloaded dataset:** [energydata_complete.csv](data/raw/energydata_complete.csv).
+- **Check the source, license, and download details:** [DATA_SOURCE.md](DATA_SOURCE.md) and [download_metadata.json](data/raw/download_metadata.json).
+- **Find the data download script:** [src/download.py](src/download.py).
+- **Inspect the daily dataset and feature definitions:** [daily.csv](output/tables/daily.csv) and [feature_dictionary.csv](output/tables/feature_dictionary.csv).
+- **Inspect the model comparison and final results:** [experiments.csv](output/tables/experiments.csv), [test_metrics.csv](output/tables/test_metrics.csv), and [test_predictions.csv](output/tables/test_predictions.csv).
+- **Inspect the error case studies and charts:** [cases.csv](output/tables/cases.csv) and [output/figures/](output/figures/).
+- **Find the tests:** [tests/test_analysis.py](tests/test_analysis.py).
+- **Find the Docker setup:** [Dockerfile](Dockerfile) and [compose.yaml](compose.yaml).
+
+The report was generated from this project's Python analysis of the downloaded **UCI Appliances Energy Prediction data**, following the supplied assignment PDF. It is not a report downloaded or copied from the internet. The separate Building Data Genome 2 office-data exploration is outside the final assignment report and this repository.
+
 ## Quick start
 
 Install and start Docker with Docker Compose v2, then run:
@@ -14,6 +32,8 @@ cd akilli-ofis-enerji-tahmini
 docker compose build
 docker compose run --rm analysis
 ```
+
+**Docker validation:** the project owner confirmed that Docker execution works on another device. This is owner-reported verification; no operating system or device specifications were supplied.
 
 The image uses Python 3.11 and installs the pinned packages from `requirements.txt`. The original CSV is included. Internet access is needed to build the image; the analysis runs offline once the image is available.
 
@@ -119,7 +139,7 @@ output/
 .github/workflows/docker.yml
 ```
 
-GitHub Actions builds the Docker image and runs the analysis, tests, and historical prediction with container networking disabled. The Docker build context excludes local environments, credentials, temporary files, and separate exploratory datasets.
+The [GitHub Actions workflow](.github/workflows/docker.yml) is configured to build the Docker image and run the analysis, tests, and historical prediction with container networking disabled. The Docker build context excludes local environments, credentials, temporary files, and separate exploratory datasets.
 
 ## Data source and license
 
