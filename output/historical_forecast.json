@@ -1,0 +1,10 @@
+{
+  "target_date": "2016-05-27",
+  "information_cutoff": "2016-05-26 23:59:59 (source clock, timezone unspecified)",
+  "forecast_kwh": 9.32,
+  "lower_kwh": 3.6700000000000017,
+  "upper_kwh": 14.969999999999999,
+  "status": "historical demonstration, not a current office forecast",
+  "nominal_interval": 0.9,
+  "empirical_test_coverage": 0.7727272727272727
+}

@@ -1,0 +1,2 @@
+,name,MAE_kwh,RMSE_kwh,WAPE_pct,bias_kwh,high_MAE_kwh,high_bias_kwh,RMSE_improvement_pct,MAE_improvement_pct
+0,Naive_lag7,3.57,5.41851287884248,26.1573303137281,-0.43636363636363673,9.933333333333335,-9.933333333333335,0.0,0.0

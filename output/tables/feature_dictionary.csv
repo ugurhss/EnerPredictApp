@@ -1,0 +1,26 @@
+feature,source,formula,unit,availability
+day_of_week,date(t),Pzt=0 ... Paz=6,birimsiz,t öncesi
+weekend,date(t),day_of_week >=5,0/1,t öncesi
+month,date(t),ay numarası,1-12,t öncesi
+holiday_be,"date(t), holidays.BE",Belçika ulusal resmi tatili,0/1,t öncesi
+lag_1 / lag_7,daily_energy_kwh,y(t-1) / y(t-7),kWh,t-1 kapanışı
+rolling_3_mean,daily_energy_kwh,mean(y(t-3:t-1)),kWh,t-1 kapanışı
+rolling_7_mean/std/max,daily_energy_kwh,mean / örnek std(ddof=1) / max(y(t-7:t-1)),kWh,t-1 kapanışı
+out_temp_mean_lag1,T_out,t-1 tüm sensör/ölçüm ortalaması,°C,t-1 kapanışı
+out_temp_min_lag1,T_out,t-1 tüm sensör/ölçüm minimumu,°C,t-1 kapanışı
+out_temp_max_lag1,T_out,t-1 tüm sensör/ölçüm maksimumu,°C,t-1 kapanışı
+out_temp_range_lag1,T_out,t-1 maksimum - minimum,°C,t-1 kapanışı
+indoor_temp_mean_lag1,"T1,T2,T3,T4,T5,T7,T8,T9",t-1 tüm sensör/ölçüm ortalaması,°C,t-1 kapanışı
+indoor_temp_min_lag1,"T1,T2,T3,T4,T5,T7,T8,T9",t-1 tüm sensör/ölçüm minimumu,°C,t-1 kapanışı
+indoor_temp_max_lag1,"T1,T2,T3,T4,T5,T7,T8,T9",t-1 tüm sensör/ölçüm maksimumu,°C,t-1 kapanışı
+indoor_temp_range_lag1,"T1,T2,T3,T4,T5,T7,T8,T9",t-1 maksimum - minimum,°C,t-1 kapanışı
+RH_out_mean_lag1,RH_out,t-1 ortalama,% puan,t-1 kapanışı
+RH_out_std_lag1,RH_out,t-1 örnek std(ddof=1),% puan,t-1 kapanışı
+RH_1_mean_lag1,RH_1,t-1 ortalama,% puan,t-1 kapanışı
+RH_1_std_lag1,RH_1,t-1 örnek std(ddof=1),% puan,t-1 kapanışı
+Press_mm_hg_mean_lag1,Press_mm_hg,t-1 günlük ortalama,mmHg,t-1 kapanışı
+Windspeed_mean_lag1,Windspeed,t-1 günlük ortalama,m/s,t-1 kapanışı
+Visibility_mean_lag1,Visibility,t-1 günlük ortalama,km,t-1 kapanışı
+Tdewpoint_mean_lag1,Tdewpoint,t-1 günlük ortalama,°C,t-1 kapanışı
+temp_gap_lag1,"iç sensörler,T_out",t-1 iç ortalama - dış ortalama,°C,t-1 kapanışı
+lights_kwh_lag1,lights,t-1 sum(lights)/1000,kWh,t-1 kapanışı

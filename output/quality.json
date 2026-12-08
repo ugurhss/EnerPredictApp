@@ -1,0 +1,47 @@
+{
+  "raw_rows": 19735,
+  "columns": 29,
+  "start": "2016-01-11 17:00:00",
+  "end": "2016-05-27 18:00:00",
+  "duplicate_timestamps": 0,
+  "missing_cells": 0,
+  "missing_timestamps": 0,
+  "negative_energy": 0,
+  "zero_appliances": 0,
+  "humidity_outside_0_100": 0,
+  "temperature_below_absolute_zero": 0,
+  "valid_daily_records": 136,
+  "feature_ready_records": 129,
+  "train_count": 86,
+  "validation_count": 21,
+  "test_count": 22,
+  "daily_quantiles": {
+    "0.0": 5.4,
+    "0.25": 10.8175,
+    "0.5": 13.254999999999999,
+    "0.75": 16.0825,
+    "1.0": 27.15
+  },
+  "interval_empirical_coverage": 0.7727272727272727,
+  "iqr_outlier_days": [
+    "2016-03-25",
+    "2016-04-04",
+    "2016-04-22",
+    "2016-05-13"
+  ],
+  "weekend_means": {
+    "false": 13.847244897959184,
+    "true": 14.483684210526315
+  },
+  "lag1_train_correlation": 0.05477095594191868,
+  "weather_train_correlation": 0.07169219400513899,
+  "monthly_mean_kwh": {
+    "1": 13.888499999999997,
+    "2": 14.536206896551725,
+    "3": 13.961290322580643,
+    "4": 14.24,
+    "5": 13.388076923076925
+  },
+  "naive_all_day_mean_kwh": 13.97108695652174,
+  "complete_day_mean_kwh": 14.025073529411763
+}
