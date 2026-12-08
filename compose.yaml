@@ -1,0 +1,8 @@
+services:
+  analysis:
+    build:
+      context: .
+    image: akilli-ofis-enerji:local
+    volumes:
+      - ./output:/app/output
+      - ./data/raw:/app/data/raw:ro

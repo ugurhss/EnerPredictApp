@@ -1,0 +1,29 @@
+name: Docker verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build --tag office-energy:test .
+      - name: Verify Compose configuration
+        run: docker compose config --quiet
+      - name: Run analysis, tests, and historical prediction offline
+        run: |
+          docker run --rm --network none office-energy:test sh -c '
+            python src/analysis.py &&
+            python -m pytest -q tests/test_analysis.py &&
+            python src/predict.py --csv data/raw/energydata_complete.csv --date 2016-05-27
+          '

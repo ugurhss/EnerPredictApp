@@ -1,60 +1,128 @@
-# Akıllı Ofis Enerji Planlama ve Tüketim Tahmin Sistemi
+# Smart Office Energy Forecasting
 
-Ana teslim, ödev PDF'sinde istenen UCI çalışmasıdır: [PDF proje raporu](output/Akilli_Ofis_Enerji_Proje_Raporu.pdf). Aynı içeriğin HTML kopyası [HTML rapor](output/rapor.html) içindedir. Rapor 14 zorunlu bölümü, yeniden üretim eklerini ve sonunda en fazla bir sayfalık agent geçiş planını içerir.
+A reproducible daily energy forecasting assignment using the **UCI Appliances Energy Prediction** dataset. Run the analysis, generate the report, and execute the tests with **Docker**. No local Python installation or ServBay setup is required.
 
-## Kapsam ve sonuç
+[Project report (PDF, Turkish)](output/Akilli_Ofis_Enerji_Proje_Raporu.pdf) · [HTML report](output/rapor.html) · [Dataset attribution](DATA_SOURCE.md)
 
-Gerçek UCI Appliances Energy Prediction verisi: 19.735 ölçüm, 136 tam gün ve geçmişler tamamlandıktan sonra 129 modelleme günü. Eğitim/doğrulama/final test 86/21/22 gündür. Kaynak bir Belçika konutudur; gerçek ofis ölçümü gibi sunulmaz. Hedef `sum(Appliances)/1000`, kWh/gündür. Aydınlatma hedefe eklenmez. Eksik/kısmi günler sıfır doldurulmaz.
+## Quick start
 
-Ana yöntem **Baseline (haftalık naive, lag_7)**; ek naive **önceki gün (lag_1)** olarak karşılaştırılır. Ridge ve RandomForest adayları da değerlendirilir. Baseline yöntemin referans rolünü, naive tahmin kuralını belirtir. Final test MAE 3,57 kWh, RMSE 5,42 kWh, WAPE %26,16. Bu değerler tesisin kabul edilebilir hata sınırı olarak yorumlanmaz; PDF böyle bir sayısal sınır vermemektedir.
-
-Önceki sürümde eklenmiş ağırlıklı skor ve yüzde kazanım/tolerans kapıları kaldırıldı. Eğitim/doğrulama karşılaştırması yeniden üretildi. Seçilen baseline değişmediği için önceden hesaplanmış aynı final test sonuçları korundu; bu dönem yeni, görülmemiş bir test olarak sunulmaz. `--reuse-final-test` yalnızca yöntem ve test tarihleri değişmediğinde mevcut sonuçları korumaya izin verir. Revizyon sırasında test verisiyle yeni ayar seçilmez.
-
-## Kurulum ve çalıştırma
-
-ServBay Python 3.11 ile proje kökünde:
+Install and start Docker with Docker Compose v2, then run:
 
 ```sh
-/Applications/ServBay/package/bin/python-3.11 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python src/analysis.py
-.venv/bin/python -m pytest -q tests/test_analysis.py
+git clone https://github.com/ugurhss/akilli-ofis-enerji-tahmini.git
+cd akilli-ofis-enerji-tahmini
+docker compose build
+docker compose run --rm analysis
 ```
 
-Başka ortamda ilk satır için `python3.11 -m venv .venv` kullanılabilir. Rapor fontları matplotlib paketinden gelir. Ham veri teslim edildiğinden analiz çevrimdışı çalışır; ilk paket kurulumu internet gerektirir. Veri silinirse `.venv/bin/python src/download.py` resmi UCI arşivini indirir. Tam sürümler requirements.txt ve output/manifest.json içindedir.
+The image uses Python 3.11 and installs the pinned packages from `requirements.txt`. The original CSV is included. Internet access is needed to build the image; the analysis runs offline once the image is available.
 
-Yalnızca raporu yeniden dizmek için:
+Generated files are saved to the **`output/` directory on your computer** through a bind mount:
+
+- `output/Akilli_Ofis_Enerji_Proje_Raporu.pdf`: complete assignment report.
+- `output/rapor.html`: browser-readable report; keep `output/figures/` alongside it.
+- `output/tables/`: daily data, feature dictionaries, experiments, metrics, predictions, and case studies.
+- `output/figures/`: exploratory, prediction, error, and feature-importance charts.
+- `output/model.joblib`: locally generated forecasting bundle.
+- `output/manifest.json`: data provenance, checksum, and actual runtime package versions.
+
+Each complete run replaces the generated results in `output/`. The raw data mount is read-only during analysis.
+
+## Run tests
 
 ```sh
-MPLCONFIGDIR=tmp/matplotlib .venv/bin/python -c "from pathlib import Path; import sys; sys.path.insert(0,'src'); from report import build_report; build_report(Path.cwd())"
+docker compose run --rm analysis python -m pytest -q tests/test_analysis.py
 ```
 
-Tarihsel bir günlük tahmin örneği:
+The nine tests cover Wh-to-kWh conversion, incomplete-day handling, future-information leakage, calendar-aligned lag and rolling features, duplicate/off-grid timestamps, training-only preprocessing, chronological splits, and prediction publication checks. The repository includes the saved outputs needed by the tests; running the analysis regenerates them.
+
+## Historical next-day prediction
 
 ```sh
-.venv/bin/python src/predict.py --csv data/raw/energydata_complete.csv --date 2016-05-27
+docker compose run --rm analysis python src/predict.py \
+  --csv data/raw/energydata_complete.csv \
+  --date 2016-05-27
 ```
 
-Yalnızca 26 Mayıs kapanışına kadarki ölçümler kullanılır; dosyadaki 27 Mayıs kısmi verisi dışarıda kalır. Beklenen nokta tahmini 9,32 kWh'dir. Bu güncel canlı tahmin değildir. Kodun ayrıca döndürdüğü doğrulama artıklarına dayalı istatistiksel bant isteğe bağlı teknik çıktıdır; ödevin kabul kriteri veya garanti edilen hata limiti değildir ve ana raporda kullanılmaz.
+This example uses only measurements available through **26 May 2016** and ignores partial measurements from the target day. The saved baseline predicts **9.32 kWh**. It is a historical demonstration, not a live forecast.
 
-## PDF gereksinimlerinin uygulanması
+Prediction stops when required historical measurements are missing, timestamps are invalid, physical checks fail, or inputs fall outside the saved reference feature ranges. The optional residual-based interval in the JSON output is not a guaranteed error bound or an assignment acceptance threshold. Only load model bundles from trusted sources.
 
-- Kaynak, DOI, lisans, indirme tarihi, ham kolon sözlüğü ve paket sürümleri raporlanır.
-- Eksik değerler, tekrar/zaman ızgarası, günlük ölçüm kapsamı, enerji/nem fiziksel kontrolleri ve gerçek sıcaklık aralıkları incelenir. Kaynakta belirtilmeyen sensör çalışma aralığı varsayılmaz.
-- Altı açıklamalı EDA görseli, actual-versus-predicted, zaman içinde hata, hata dağılımı ve özellik etkisi grafiği üretilir.
-- Takvim, lag_1/lag_7, geçmiş rolling özetler, gecikmeli hava/aydınlatma ve ölçülmüş iç-dış sıcaklık farkı kullanılır. Varsayımsal ısıtma set sıcaklığı kullanılmaz; rv1/rv2 rastgele değişkenleri dışlanır.
-- Kronolojik ayırma korunur; imputation ve scaling Pipeline içinde eğitimde öğrenilir. Hiperparametre araması yalnızca doğrulama sonuçlarıyla yapılır.
-- Model seçimi MAE, RMSE, yüksek gün MAE/bias, baseline faydası ve açıklanabilirliği birlikte değerlendirir. Bu ölçülerde başka bir aday tarafından bütünüyle geçilen modeller elenir; kalanlar arasında daha basit yöntem tercih edilir. Sayısal ağırlık veya zorunlu kazanım yüzdesi yoktur.
-- Yüksek/düşük tüketim, grup hata analizi için yalnızca eğitim çeyrekleriyle tanımlanır; bina kapasitesi veya işletme sınırı sayılmaz.
-- Final MAE/RMSE/WAPE, baseline iyileşmesi, işaretli hata, en kötü beş hata, yüksek/düşük gruplar ve dört vaka sunulur. Özellik etkileri nedensellik olarak yorumlanmaz.
-- PDF'nin istediği operasyonel öneriler ve yeniden değerlendirme sıklığı öneri olarak yazılır; kurumun uyguladığı gerçek kurallar gibi sunulmaz. Otomatik ekipman veya mali işlem yoktur.
+## Rebuild the report without retraining
 
-## Dosyalar
+```sh
+docker compose run --rm analysis python -c "from pathlib import Path; import sys; sys.path.insert(0, 'src'); from report import build_report; build_report(Path.cwd())"
+```
 
-`src/analysis.py` analiz/model akışı; `src/report.py` rapor; `src/predict.py` kalite kontrollü tahmin; `src/download.py` veri indirme. `tests/test_analysis.py` dönüşüm, kapsam, sızıntı, zaman hizası, Pipeline ve yayın kontrolleri. `data/raw/` kaynak CSV ve indirme metadata kaydı; indirme betiği gerektiğinde orijinal arşivi de oluşturur. `output/tables/` günlük tablo, özellik/ham veri sözlükleri, aralıklar, deneyler, test tahminleri/metrikleri, segmentler ve vakalar. `output/figures/` grafikler. `output/model.joblib` güvenilir yerel model; `output/selection_lock.json` seçim ve tarih kaydı.
+## Without Compose
 
-Bu repo ödevin zorunlu UCI çalışmasını içerir. Gerçek ofis verisi gibi sunulmayan kaynak tanımı ve bütün değerlendirme sınırlılıkları raporda açıklanır.
+The same project can be run directly with Docker. Use these commands from the repository root:
 
-## Kaynak ve lisans
+```sh
+docker build -t office-energy .
+docker run --rm -v "$(pwd)/output:/app/output" office-energy
+docker run --rm -v "$(pwd)/output:/app/output" office-energy \
+  python -m pytest -q tests/test_analysis.py
+```
 
-Candanedo, L. (2017). Appliances Energy Prediction [Dataset]. UCI Machine Learning Repository. [DOI: 10.24432/C5VC8G](https://doi.org/10.24432/C5VC8G). [Resmi kaynak](https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction). Veri lisansı CC BY 4.0; kaynak atfı korunmuştur. İndirme: 7 Aralık 2026 (Europe/Istanbul). Ham veri değiştirilmeden saklanmış; günlük tablolar ve özellikler bu projede türetilmiştir.
+The `$(pwd)` syntax above is for a POSIX shell. Docker Compose is the simpler option across operating systems. On Linux, generated files may be owned by the container's user; add `--user "$(id -u):$(id -g)"` to `docker compose run` when you need files to retain your host user ownership.
+
+## Method and results
+
+The dataset contains **19,735 ten-minute measurements**, producing **136 complete daily records** and **129 feature-ready records**. The chronological split contains **86 training days, 21 validation days, and 22 final-test days**.
+
+The target is `daily_energy_kwh = sum(Appliances) / 1000`. The source measurements are already interval energy in Wh, so no additional time multiplier is applied. Lighting is a separate predictor and is not added to the target. Incomplete daily targets are not filled with zeros.
+
+Compared approaches:
+
+- **Baseline:** consumption on the same weekday of the previous week (`lag_7`).
+- **Additional naive method:** consumption on the previous day (`lag_1`).
+- **Ridge:** a small regularization search with history, weather, and lighting feature ablations.
+- **Random Forest:** a limited search over tree depth and minimum leaf size.
+
+Features include calendar information, past consumption, strictly historical rolling summaries, previous-day weather and lighting, and the measured indoor/outdoor temperature difference. Same-day realized measurements never enter a next-day forecast. Imputation and scaling are fitted inside training pipelines.
+
+Model selection considers validation MAE, RMSE, high-consumption-day errors, explainability, and operational simplicity. Dominated candidates are removed; a simpler non-dominated method is preferred. There is no invented weighted success score, required percentage gain, or operational error acceptance threshold.
+
+The selected weekly baseline has a saved final-test **MAE of 3.57 kWh**, **RMSE of 5.42 kWh**, and **WAPE of 26.16%**. High-consumption-day underprediction is reported explicitly. High/low groups use training-set quartiles for descriptive error analysis; they are not building capacity limits.
+
+During the earlier report revision, validation comparisons were updated and the selected baseline and test dates remained unchanged. Previously calculated results for that baseline were preserved. That previously inspected period is not presented as a new, unseen test. A normal Docker analysis run reproduces the full experiment; it does not tune models using final-test results.
+
+## Scope and limitations
+
+The required UCI source describes a **Belgian house**, not a measured office. The report retains the assignment's office planning context while making this source limitation explicit. Its approximately 4.5-month observation period does not establish annual generalization or production readiness for a real office.
+
+The Turkish report follows the assignment's fourteen sections, includes the data dictionary and reproducibility details, and ends with the requested one-page human-supervised agent transition plan. Recommendations are labeled as recommendations. The application does not control equipment or make financial decisions automatically.
+
+## Repository structure
+
+```text
+Dockerfile
+compose.yaml
+requirements.txt
+DATA_SOURCE.md
+data/raw/
+  energydata_complete.csv
+  download_metadata.json
+src/
+  analysis.py
+  report.py
+  predict.py
+  download.py
+tests/
+  test_analysis.py
+output/
+  tables/
+  figures/
+  Akilli_Ofis_Enerji_Proje_Raporu.pdf
+  rapor.html
+.github/workflows/docker.yml
+```
+
+GitHub Actions builds the Docker image and runs the analysis, tests, and historical prediction with container networking disabled. The Docker build context excludes local environments, credentials, temporary files, and separate exploratory datasets.
+
+## Data source and license
+
+Candanedo, L. (2017). *Appliances Energy Prediction* [Dataset]. UCI Machine Learning Repository. [DOI: 10.24432/C5VC8G](https://doi.org/10.24432/C5VC8G). [Official dataset page](https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction).
+
+The dataset is distributed under **CC BY 4.0**. It was downloaded on **7 December 2026 (Europe/Istanbul)**. The original CSV is retained unchanged; derived daily tables and features are documented in the report. See [DATA_SOURCE.md](DATA_SOURCE.md) for the checksum and redistribution attribution.
