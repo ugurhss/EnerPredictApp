@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+.pytest_cache/
+tmp/
+.DS_Store
+.env
+.env.*
+*.zip
+# Assignment source and separate exploratory work remain local.
+AkademiQ_Akilli_Ofis_Enerji_Tahmini_odev.pdf
+data/bdg2/
+output/bdg2/
+output/figures/bdg2/
+src/bdg2.py
+src/bdg2_report.py
+src/download_bdg2.py
+tests/test_bdg2.py
+output/selection_lock_previous.json
+*.log
