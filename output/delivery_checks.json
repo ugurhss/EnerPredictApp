@@ -1,0 +1,14 @@
+{
+  "pdf_pages": 22,
+  "embedded_charts": 11,
+  "assignment_scope": "UCI assignment only; previous external-data study retained separately in workspace",
+  "unsupported_numeric_acceptance_gates_removed": true,
+  "weighted_model_score_removed": true,
+  "assumed_heating_setpoint_removed": true,
+  "final_test_results": "Preserved for the unchanged selected baseline and dates; no test-based reselection",
+  "tests": "9 passed",
+  "syntax": "compileall passed",
+  "visual_review": "All 22 revised pages rendered and inspected",
+  "agent_plan_one_page": true,
+  "operations_note_one_page": true
+}
